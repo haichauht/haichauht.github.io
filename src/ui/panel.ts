@@ -97,6 +97,7 @@ export class Panel {
     if (!this.dialog) return;
     this.dialog.remove();
     this.dialog = null;
+    this.root.classList.remove('has-panel');
     const opener = this.opener;
     this.opener = null;
     this.h.onClose();
@@ -119,6 +120,7 @@ export class Panel {
       }
     });
     this.root.append(dialog);
+    this.root.classList.add('has-panel');
     this.dialog = dialog;
     this.opener = opener ?? keepOpener;
     dialog.querySelector<HTMLElement>('#panel-title')?.focus();

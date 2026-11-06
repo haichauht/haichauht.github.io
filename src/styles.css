@@ -357,3 +357,8 @@ h4 { font-size: 19px; margin: 10px 0 6px; color: var(--muted); }
   .list-head h2 { font-size: 28px; }
   .list-actions .btn { font-size: 16px; }
 }
+
+/* Side panel open over the list on wide screens: reflow the cards into the space left of it. */
+@media (min-width: 701px) {
+  .has-panel .list { padding-right: calc(min(440px, 100vw - 24px) + 36px); }
+}

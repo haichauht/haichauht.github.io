@@ -146,3 +146,15 @@ describe('recruiter feedback: UI', () => {
     expect(list.isOpen()).toBe(false);
   });
 });
+
+describe('panel over the list', () => {
+  it('marks its root while open so the list can make room for it', () => {
+    document.body.innerHTML = '<div id="root"></div>';
+    const root = document.getElementById('root')!;
+    const p = new Panel(root, { onClose: () => {}, onNext: () => {}, onPrev: () => {}, onTab: () => {} });
+    p.openProject(vivi, 'overview');
+    expect(root.classList.contains('has-panel')).toBe(true);
+    p.close();
+    expect(root.classList.contains('has-panel')).toBe(false);
+  });
+});
