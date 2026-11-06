@@ -18,6 +18,7 @@ import { mountHud } from './ui/hud';
 import { parseHash, toHash, type Route } from './ui/route';
 import { el } from './ui/dom';
 import { characterStatus } from './ui/status';
+import { chooseBubblePlacement, type Rect } from './ui/placement';
 import { SeaNotes } from './ui/sea';
 import { SEA_NOTES } from './world/sea';
 
@@ -100,7 +101,10 @@ function openPanel(route: Route, opener?: HTMLElement): void {
 function updateBubble(): void {
   if (!bubbleText) return;
   const text = characterStatus({ moving: character.isMoving(), destination, reading, tip, touch: touchScreen, greeted });
-  if (bubbleText.textContent !== text) bubbleText.textContent = text;
+  if (bubbleText.textContent !== text) {
+    bubbleText.textContent = text;
+    invalidate(); // size changed: re-run placement
+  }
 }
 
 /** On wide screens the side panel covers the right of the map, so re-centre the town in what is left. */
@@ -188,13 +192,29 @@ function frame(now: number): void {
     return r.worldToCss(a.x, a.y);
   });
   seaNotes?.position((x, y) => r.worldToCss(x, y));
-  if (bubble) {
-    const a = characterHeadAnchor(character);
-    const p = r.worldToCss(a.x, a.y);
-    bubble.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(p.y)}px) translate(-50%, -100%)`;
-  }
+  if (bubble) placeBubble(r, bubble);
   if (character.isMoving() || easing) invalidate();
   else last = 0;
+}
+
+/** Above the head by default; flip under the feet when that would cover a building label or sea note. */
+function placeBubble(r: Renderer, el: HTMLElement): void {
+  const headW = characterHeadAnchor(character);
+  const head = r.worldToCss(headW.x, headW.y);
+  const t = tileToScreen(character.pos.x, character.pos.y);
+  const feet = r.worldToCss(t.sx, t.sy + 14);
+  const w = el.offsetWidth;
+  const h = el.offsetHeight;
+  const above: Rect = { x: head.x - w / 2, y: head.y - 12 - h, w, h };
+  const below: Rect = { x: feet.x - w / 2, y: feet.y + 12, w, h };
+  const obstacles: Rect[] = [...overlay.querySelectorAll<HTMLElement>('.label:not(.offscreen), .sea-note')].map((n) => {
+    const b = n.getBoundingClientRect();
+    return { x: b.left, y: b.top, w: b.width, h: b.height };
+  });
+  const place = chooseBubblePlacement(above, below, obstacles);
+  const p = place === 'above' ? above : below;
+  el.classList.toggle('below', place === 'below');
+  el.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(p.y)}px)`;
 }
 
 /** First interaction: drop the greeting and the "Start with ViVi" button; the bubble stays. */

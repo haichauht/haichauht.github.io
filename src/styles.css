@@ -395,7 +395,6 @@ h4 { font-size: 19px; margin: 10px 0 6px; color: var(--muted); }
   align-items: center;
   gap: 6px;
   max-width: 230px;
-  margin-top: -10px;
   padding: 6px 10px 7px;
   text-align: center;
   background: #fff;
@@ -414,3 +413,9 @@ h4 { font-size: 19px; margin: 10px 0 6px; color: var(--muted); }
 }
 .bubble-text { font: 400 18px/1.1 var(--f-pixel); }
 @media (max-width: 700px) { .bubble { max-width: 190px; } .bubble-text { font-size: 16px; } }
+.bubble.below::after {
+  bottom: auto;
+  top: -14px;
+  border: 6px solid transparent;
+  border-bottom: 8px solid var(--ink);
+}
