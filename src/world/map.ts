@@ -16,13 +16,13 @@ export type Building = {
 };
 
 export const BUILDINGS: Building[] = [
-  { id: 'vivi', kind: 'showroom', x: 9, y: 9, size: 4, door: { x: 11, y: 13 }, label: 'ViVi Showroom' },
-  { id: 'ir', kind: 'court', x: 2, y: 6, size: 3, door: { x: 5, y: 7 }, label: 'Law Court · IR' },
-  { id: 'vric', kind: 'tower', x: 6, y: 2, size: 3, door: { x: 7, y: 5 }, label: 'Research Tower · VRIC' },
-  { id: 'gsoft', kind: 'office', x: 4, y: 14, size: 3, door: { x: 7, y: 15 }, label: 'Doc Office · GSoft' },
-  { id: 'labs', kind: 'control', x: 14, y: 4, size: 3, door: { x: 15, y: 7 }, label: 'Control Room · Labs' },
-  { id: 'viquad', kind: 'library', x: 10, y: 16, size: 3, door: { x: 13, y: 17 }, label: 'Q&A Library · ViQuAD' },
-  { id: 'home', kind: 'home', x: 16, y: 10, size: 3, door: { x: 17, y: 13 }, label: 'Chau’s Home · About' },
+  { id: 'vivi', kind: 'showroom', x: 9, y: 9, size: 4, door: { x: 11, y: 13 }, label: 'ViVi' },
+  { id: 'ir', kind: 'court', x: 2, y: 6, size: 3, door: { x: 5, y: 7 }, label: 'IR' },
+  { id: 'vric', kind: 'tower', x: 6, y: 2, size: 3, door: { x: 7, y: 5 }, label: 'VRIC' },
+  { id: 'gsoft', kind: 'office', x: 4, y: 14, size: 3, door: { x: 7, y: 15 }, label: 'GSoft' },
+  { id: 'labs', kind: 'control', x: 14, y: 4, size: 3, door: { x: 15, y: 7 }, label: 'Applied AI Labs' },
+  { id: 'viquad', kind: 'library', x: 10, y: 16, size: 3, door: { x: 13, y: 17 }, label: 'ViQuAD' },
+  { id: 'home', kind: 'home', x: 16, y: 10, size: 3, door: { x: 17, y: 13 }, label: 'Chau’s Home' },
 ];
 
 export const SPAWN: Pt = { x: 17, y: 14 };

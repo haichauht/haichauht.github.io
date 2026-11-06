@@ -7,6 +7,7 @@ import { compareDepth } from '../world/depth';
 import type { Character } from '../world/character';
 import { BENCH, CHAR_BACK, CHAR_FRONT, FLOWERS, LAMP, TREE } from '../world/sprites';
 import { computeScale } from './scale';
+import { clampCamera } from './camera';
 
 /** World-space rectangle that must be visible to show the whole town. */
 export const WORLD_BOUNDS = { minX: -MAP_H * 16 - 16, minY: -40, w: (MAP_W + MAP_H) * 16 + 32, h: (MAP_W + MAP_H) * 8 + 16 + 40 + 12 };
@@ -38,6 +39,7 @@ export class Renderer {
   private ground: HTMLCanvasElement;
   private dpr = 1;
   private manualPan = false;
+  private insetCss = 0;
 
   constructor(private canvas: HTMLCanvasElement) {
     const ctx = canvas.getContext('2d');
@@ -94,10 +96,20 @@ export class Renderer {
     this.manualPan = false;
   }
 
+  /** CSS px on the right covered by a side panel; the map re-centres in the remaining area. */
+  setInsetRight(css: number): void {
+    this.insetCss = css;
+    this.camera = this.clamp(this.camera);
+  }
+
+  private insetWorld(): number {
+    return (this.insetCss * this.dpr) / this.scale;
+  }
+
   /** Ease the camera toward a world point. Returns true while still moving. */
   follow(target: Pt, dtMs: number, instant: boolean): boolean {
     if (this.manualPan) return false;
-    const goal = this.clamp(target);
+    const goal = this.clamp({ x: target.x + this.insetWorld() / 2, y: target.y });
     if (instant) {
       this.camera = goal;
       return false;
@@ -115,13 +127,7 @@ export class Renderer {
   }
 
   private clamp(p: Pt): Pt {
-    const c = this.worldCentre();
-    const axis = (v: number, view: number, min: number, size: number, centre: number) =>
-      view >= size ? centre : Math.min(Math.max(v, min + view / 2), min + size - view / 2);
-    return {
-      x: axis(p.x, this.buffer.width, WORLD_BOUNDS.minX, WORLD_BOUNDS.w, c.x),
-      y: axis(p.y, this.buffer.height, WORLD_BOUNDS.minY, WORLD_BOUNDS.h, c.y),
-    };
+    return clampCamera(p, { w: this.buffer.width, h: this.buffer.height }, this.insetWorld(), WORLD_BOUNDS);
   }
 
   /** Static ground layer covering WORLD_BOUNDS. */

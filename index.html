@@ -6,6 +6,13 @@
     <title>Chau's AI Town · Huynh Thi Hai Chau</title>
     <meta name="description" content="Portfolio of Huynh Thi Hai Chau, AI Application Engineer: walk around a pixel town to explore AI agent, RAG and research projects." />
     <meta name="theme-color" content="#3a7cc0" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Huynh Thi Hai Chau · AI Application Engineer" />
+    <meta property="og:description" content="Walk around a pixel town to explore AI agent, RAG, LLM-ops and research projects." />
+    <meta property="og:image" content="og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%23e0525b' d='M8 1 1 7h14z'/%3E%3Cpath fill='%23f3d9a4' d='M3 7h10v8H3z'/%3E%3Cpath fill='%231d1b2e' d='M7 10h2v5H7z'/%3E%3C/svg%3E" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -14,7 +21,21 @@
   <body>
     <canvas id="town" aria-label="Pixel town map. Use the building buttons or the Project list to explore."></canvas>
     <div id="overlay"></div>
-    <noscript>This portfolio needs JavaScript. My CV: <a href="Huynh-Thi-Hai-Chau-CV.pdf">Huynh-Thi-Hai-Chau-CV.pdf</a></noscript>
+    <noscript>
+      <main style="font-family: system-ui, sans-serif; max-width: 720px; margin: 24px auto; padding: 16px; background: #fff8e7">
+        <h1>Huynh Thi Hai Chau · AI Application Engineer</h1>
+        <p>AI agents, RAG chatbots and LLM API integrations, measured by business outcomes. Hanoi, available full-time.</p>
+        <p><a href="Huynh-Thi-Hai-Chau-CV.pdf">CV (PDF)</a> · <a href="https://github.com/haichauht">GitHub</a> · <a href="https://www.linkedin.com/in/haichauht04/">LinkedIn</a> · <a href="mailto:haichauht04@gmail.com">haichauht04@gmail.com</a></p>
+        <ul>
+          <li><strong>ViVi: AI agent for VinFast test-drive booking</strong> (LangGraph, FastAPI, PostgreSQL) · 57/57 regression task success (team), about $0.0016 LLM cost per completed booking.</li>
+          <li><strong>Company information RAG chatbot</strong> at GSoft (LangChain, Milvus, OCR, Ollama).</li>
+          <li><strong>Applied AI Labs</strong>: Langfuse monitoring, hybrid RAG, multi-provider LLM wrappers, user research (coursework).</li>
+          <li><strong>User foundation model for GreenSM</strong> at VRIC, VinUniversity · ad click-prediction AUC 0.700 → 0.727 on simulated data.</li>
+          <li><strong>Vietnamese QA on UIT-ViQuAD 2.0</strong> · F1 0.80 with XLM-R Large.</li>
+          <li><strong>Legal document search</strong> with TF-IDF and query-likelihood language models (team of 3).</li>
+        </ul>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

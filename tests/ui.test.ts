@@ -27,7 +27,7 @@ describe('Panel', () => {
   beforeEach(() => {
     document.body.innerHTML = '<button id="opener">open</button><div id="root"></div>';
     root = document.getElementById('root')!;
-    handlers = { onClose: vi.fn<PanelHandlers['onClose']>(), onNext: vi.fn<PanelHandlers['onNext']>(), onTab: vi.fn<PanelHandlers['onTab']>() };
+    handlers = { onClose: vi.fn<PanelHandlers['onClose']>(), onNext: vi.fn<PanelHandlers['onNext']>(), onPrev: vi.fn<PanelHandlers['onPrev']>(), onTab: vi.fn<PanelHandlers['onTab']>() };
     panel = new Panel(root, handlers);
   });
 
@@ -109,5 +109,40 @@ describe('ProjectList', () => {
     card.click();
     expect(opener).toBe(card);
     expect(list.isOpen()).toBe(true);
+  });
+});
+
+import { Labels } from '../src/ui/labels';
+import { BUILDINGS } from '../src/world/map';
+
+describe('recruiter feedback: UI', () => {
+  it('labels show a tagline and a category badge', () => {
+    document.body.innerHTML = '<div id="ov"></div>';
+    new Labels(document.getElementById('ov')!, BUILDINGS, () => {});
+    const vivi = document.querySelector('.label[data-id="vivi"]')!;
+    expect(vivi.textContent).toContain('AI booking agent');
+    expect(vivi.querySelector('.badge')?.textContent).toBe('Program');
+  });
+
+  it('overview shows my role, lessons and links; footer has previous and next', () => {
+    document.body.innerHTML = '<div id="root"></div>';
+    const onPrev = vi.fn();
+    const p = new Panel(document.getElementById('root')!, { onClose: () => {}, onNext: () => {}, onPrev, onTab: () => {} });
+    p.openProject(vivi, 'overview');
+    const text = document.body.textContent!;
+    expect(text).toContain('My role');
+    expect(text).toContain(vivi.myRole![0]!);
+    expect(text).toContain('Lessons learned');
+    expect(document.querySelectorAll('.quick-links a').length).toBe(vivi.links.length);
+    document.querySelector<HTMLButtonElement>('.prev')!.click();
+    expect(onPrev).toHaveBeenCalledWith('vivi');
+  });
+
+  it('project list offers a way into the town', () => {
+    document.body.innerHTML = '<div id="ov"></div>';
+    const list = new ProjectList(document.getElementById('ov')!, PROJECTS, () => {}, () => {});
+    list.show();
+    document.querySelector<HTMLButtonElement>('.explore')!.click();
+    expect(list.isOpen()).toBe(false);
   });
 });

@@ -6,15 +6,23 @@ export type TabId = 'overview' | 'architecture' | 'code';
 
 export const TABS: readonly TabId[] = ['overview', 'architecture', 'code'];
 
+export type Category = 'Work' | 'Research' | 'Program' | 'Academic';
+
 export type DiagramNode = { label: string; detail?: string };
 
 export type Project = {
   id: ProjectId;
   building: Exclude<BuildingKind, 'home'>;
+  category: Category;
+  /** Short descriptor shown on the building label. */
+  tagline: string;
   title: string;
   subtitle: string;
   period: string;
   role: string;
+  /** 2–3 bullets on what I personally did; omitted when not yet known. */
+  myRole?: string[];
+  lessons?: string[];
   /** 2–4 sentences. */
   summary: string;
   /** 2–4 items. */

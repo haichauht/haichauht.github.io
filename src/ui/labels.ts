@@ -1,6 +1,7 @@
 import type { Pt } from '../engine/types';
 import type { Building } from '../world/map';
 import { el } from './dom';
+import { PROJECTS } from '../content/projects';
 
 /** One focusable button per building, positioned over the canvas. */
 export class Labels {
@@ -9,7 +10,14 @@ export class Labels {
   constructor(root: HTMLElement, private buildings: Building[], onActivate: (b: Building, el: HTMLElement) => void) {
     const layer = el('div', { class: 'labels' });
     for (const b of buildings) {
-      const btn = el('button', { class: 'label', type: 'button', 'data-id': b.id, 'data-accent': b.kind }, [b.label]);
+      const p = PROJECTS.find((x) => x.id === b.id);
+      const btn = el('button', { class: 'label', type: 'button', 'data-id': b.id, 'data-accent': b.kind }, [
+        el('span', { class: 'label-top' }, [
+          el('span', { class: 'label-name' }, [b.label]),
+          p ? el('span', { class: 'badge', 'data-cat': p.category }, [p.category]) : null,
+        ]),
+        el('span', { class: 'label-tag' }, [p ? p.tagline : 'About · skills · CV']),
+      ]);
       btn.addEventListener('click', () => onActivate(b, btn));
       this.buttons.set(b.id, btn);
       layer.append(btn);

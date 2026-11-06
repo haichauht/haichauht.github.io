@@ -41,11 +41,19 @@ let last = 0;
 
 // ---- UI -------------------------------------------------------------------
 const panel = new Panel(overlay, {
-  onClose: () => setHash(null),
+  onClose: () => {
+    setHash(null);
+    syncInset();
+  },
   onNext: (id) => {
     const i = PROJECTS.findIndex((p) => p.id === id);
     const next = PROJECTS[(i + 1) % PROJECTS.length]!;
     showRoute({ kind: 'project', id: next.id, tab: 'overview' }, labels?.element(next.id));
+  },
+  onPrev: (id) => {
+    const i = PROJECTS.findIndex((p) => p.id === id);
+    const prev = PROJECTS[(i + PROJECTS.length - 1) % PROJECTS.length]!;
+    showRoute({ kind: 'project', id: prev.id, tab: 'overview' }, labels?.element(prev.id));
   },
   onTab: (id, tab) => setHash(toHash({ kind: 'project', id, tab })),
 });
@@ -67,6 +75,16 @@ function openPanel(route: Route, opener?: HTMLElement): void {
   if (route.kind === 'home') panel.openProfile(PROFILE, opener);
   else panel.openProject(projectOf(route.id), route.tab, opener);
   setHash(toHash(route));
+  syncInset();
+}
+
+/** On wide screens the side panel covers the right of the map, so re-centre the town in what is left. */
+function syncInset(): void {
+  if (!renderer) return;
+  const panelEl = overlay.querySelector<HTMLElement>('.panel');
+  const wide = window.innerWidth > 700;
+  renderer.setInsetRight(panel.isOpen() && wide && panelEl ? panelEl.offsetWidth + 24 : 0);
+  invalidate();
 }
 
 /** Jump straight to a route: character to the door, panel open. */
@@ -157,11 +175,17 @@ function startGame(): void {
   renderer = r;
   labels = new Labels(overlay, BUILDINGS, (b, btn) => onTarget({ kind: 'building', building: b }, btn));
   const touch = window.matchMedia('(pointer: coarse)').matches;
-  hint = el('div', { class: 'hint', role: 'status' }, [touch ? 'Tap a building to explore my projects' : 'Click a building to explore my projects']);
+  const start = el('button', { class: 'btn small primary', type: 'button' }, ['Start with ViVi →']);
+  start.addEventListener('click', () => onTarget({ kind: 'building', building: buildingOf('vivi') }, start));
+  hint = el('div', { class: 'hint', role: 'status' }, [
+    el('span', {}, [touch ? 'Tap a building to explore my projects' : 'Click a building to explore my projects']),
+    start,
+  ]);
   overlay.append(hint);
 
   const resize = () => {
     r.resize(window.innerWidth, window.innerHeight, window.devicePixelRatio || 1);
+    syncInset();
     r.follow(focusPoint(), 0, true);
     invalidate();
   };
@@ -206,11 +230,14 @@ try {
 } catch {
   renderer = null;
   document.body.classList.add('no-canvas');
+  list.disableExplore();
   list.setNotice('This browser cannot draw the pixel town, so here is the list view instead.');
   list.show();
 }
 
-if (new URLSearchParams(location.search).get('view') === 'list') list.show();
+// Phones (and ?view=list) start in the list: recruiters opening the link from LinkedIn get the content first.
+const phone = window.matchMedia('(max-width: 700px)').matches;
+if (new URLSearchParams(location.search).get('view') === 'list' || (phone && !location.hash)) list.show();
 
 const initial = parseHash(location.hash);
 if (initial) showRoute(initial);

@@ -6,10 +6,21 @@ export const PROJECTS: Project[] = [
   {
     id: 'vivi',
     building: 'showroom',
+    category: 'Program',
+    tagline: 'AI booking agent',
     title: 'ViVi: AI Agent for VinFast Test-Drive Booking',
     subtitle: 'P-053 · VinGroup Applied AI Talent Program',
     period: 'Aug – Sep 2026',
     role: 'AI Engineer on team T-053. I owned the guardrails, the Internal Portal backend and the evaluation pipeline.',
+    myRole: [
+      'Built the five-layer guardrails: input guard, intent routing, a per-skill tool allowlist with hard caps, and output masking.',
+      'Built the Internal Portal backend (FastAPI + PostgreSQL) with role-based access for sales staff, showroom managers and ops admins.',
+      'Designed the 300-case test set and the evaluation pipeline for task success and cost per completed booking.',
+    ],
+    lessons: [
+      'Let deterministic code, not the LLM, own every write. It made failures reproducible and testable.',
+      'Report quality on a fixed regression set with a confidence interval, not on demos.',
+    ],
     summary:
       'ViVi is a chat assistant that helps customers explore VinFast cars and book a test drive on their own, plus an Internal Portal for showroom staff. The agent understands free-form requests, checks real slots in the database and always asks the customer to confirm before anything is written. I built its five-layer deterministic guardrails, the role-based portal backend and the evaluation pipeline that measures task success and cost per completed booking.',
     highlights: [
@@ -78,12 +89,76 @@ export const PROJECTS: Project[] = [
     codeNote: 'The application itself lives in the team’s private repository. These are my individual companion deliverables for the same project.',
   },
   {
+    id: 'gsoft',
+    building: 'office',
+    category: 'Work',
+    tagline: 'RAG chatbot on company docs',
+    title: 'Company Information RAG Chatbot',
+    subtitle: 'GSoft · internship',
+    period: 'Sep – Dec 2025',
+    role: 'AI Engineer Intern. I built the ingestion pipeline and the RAG chatbot.',
+    myRole: [
+      'Built the ingestion pipeline for scanned and text PDFs, Word, Excel/CSV and web pages, plus the Streamlit demo.',
+      'Implemented chunking, embeddings and Milvus indexing with versioned add/update/delete, and ran local LLMs through Ollama.',
+      'Benchmarked four OCR engines on Vietnamese scans and compared five chatbot platforms with cost estimates.',
+    ],
+    lessons: [
+      'Start with a small golden set (question, answer, source) to measure retrieval recall and faithfulness before tuning anything.',
+      'Pair dense search with BM25: exact terms such as document numbers and product codes are where dense retrieval misses.',
+    ],
+    summary:
+      'A chatbot that answers questions about the company from its own documents and shows where each answer came from. The hard part was messy input (scanned PDFs, text PDFs, Word files, spreadsheets and web pages), so I built an ingestion pipeline for every format and benchmarked four OCR engines on Vietnamese scans. The knowledge base updates by file hash, so only changed documents are re-processed, and the bot runs on the OpenAI API or on local models through Ollama.',
+    highlights: [
+      { value: '5', label: 'document formats the bot answers from, scanned PDFs included' },
+      { value: 'Per-file', label: 'updates by hash: only changed documents are re-indexed' },
+      { value: '5', label: 'chatbot platforms costed to support the build-vs-buy decision' },
+    ],
+    stack: ['Python', 'LangChain', 'OpenAI API', 'Milvus', 'Ollama', 'PaddleOCR', 'Tesseract', 'EasyOCR', 'Streamlit'],
+    architecture: {
+      rows: [
+        {
+          nodes: [
+            { label: 'PDF (text)' },
+            { label: 'PDF (scan) → OCR' },
+            { label: 'Word' },
+            { label: 'Excel / CSV' },
+            { label: 'Web pages' },
+          ],
+        },
+        { nodes: [{ label: 'Normalize + chunk', detail: 'Unicode NFC · heading-aware chunks ≤ 1,400 chars, overlap 120' }] },
+        { nodes: [{ label: 'Embeddings', detail: 'OpenAI text-embedding-3-small or multilingual MiniLM' }] },
+        {
+          nodes: [
+            { label: 'Milvus', detail: 'HNSW (M=8, efConstruction=200), cosine' },
+            { label: 'File-hash registry', detail: 'Versioned add / update / delete' },
+          ],
+        },
+        { nodes: [{ label: 'Streamlit chat', detail: 'Question → top-k chunks → prompt with sources' }] },
+        { nodes: [{ label: 'LLM', detail: 'OpenAI API or a local model via Ollama' }] },
+      ],
+      notes: [
+        'Two separate flows: offline ingestion into the vector store, and online question answering.',
+        'Every chunk carries its source, page and heading path, so answers can cite where they came from and a changed file only replaces its own chunks.',
+        'Local models through Ollama keep internal documents on company machines when needed.',
+      ],
+    },
+    links: [],
+    codeNote: 'Company internal code. The repository belongs to GSoft and is not public.',
+  },
+  {
     id: 'labs',
     building: 'control',
+    category: 'Program',
+    tagline: 'LLM ops, evals & user research',
     title: 'Applied AI Labs',
     subtitle: 'Coursework · LLM integration, monitoring & user research · VinGroup Applied AI Talent Program',
     period: 'Aug 2026',
     role: 'Coursework: individual labs (Day 10, Day 13) and team labs (Day 08, Day 17–18, Day 28).',
+    myRole: [
+      'Day 13 (individual): structured logging with correlation IDs, PII masking, Langfuse tracing, prompt rollback, an SLO dashboard and an incident report.',
+      'Day 08: the full hybrid RAG pipeline on my own branch; in the team build, generation with citations, the Streamlit UI, the golden set and the RAGAS evaluation.',
+      'Day 17–18: ran one user interview, led prototype option A and facilitated two of the three usability sessions.',
+    ],
     summary:
       'A month of hands-on labs that run from users to operations. On the product side I interviewed a learner, led a prototype option, facilitated two usability sessions and helped define metrics and rollout gates for an AI adoption dashboard. On the engineering side I built multi-provider LLM wrappers, a hybrid RAG pipeline and Langfuse monitoring with PII masking, prompt rollback and an incident investigation.',
     highlights: [
@@ -125,10 +200,21 @@ export const PROJECTS: Project[] = [
   {
     id: 'vric',
     building: 'tower',
+    category: 'Research',
+    tagline: 'User model for ads & food recs',
     title: 'User Foundation Model for GreenSM',
     subtitle: 'VRIC, VinUniversity · research internship · simulated data',
     period: 'Sep – Oct 2026',
     role: 'AI Researcher Intern. All results are on simulated data.',
+    myRole: [
+      'Adapted a published user foundation model to simulated ride, food and ads data, and compared it with baseline models.',
+      'Improved ad click-prediction AUC from 0.700 to 0.727 on simulated data and diagnosed overfitting during training.',
+      'Found and fixed two training bugs: memorized user IDs, and ad embeddings collapsing under Adam + L2.',
+    ],
+    lessons: [
+      'A random-encoder control is cheap and shows whether pretraining really helps.',
+      'Re-run every number after a bug fix: an early +0.095 AUC gain shrank once the optimizer bug was fixed.',
+    ],
     summary:
       'I adapted a published user foundation model (from Grab’s engineering blog) to a super-app that combines ride-hailing, food delivery and ads. Because no real dataset shares users across those services, the project uses a deterministic simulator of 20k users over 8 weeks and pretrains a 4-layer Transformer on their event sequences. Adding the pretrained embeddings to a LightGBM baseline raised ad click-prediction AUC from 0.700 to 0.727, a statistically significant gain on simulated data, and I diagnosed overfitting along the way.',
     highlights: [
@@ -175,55 +261,10 @@ export const PROJECTS: Project[] = [
     ],
   },
   {
-    id: 'gsoft',
-    building: 'office',
-    title: 'Company Information RAG Chatbot',
-    subtitle: 'GSoft · internship',
-    period: 'Sep – Dec 2025',
-    role: 'AI Engineer Intern. I built the ingestion pipeline and the RAG chatbot.',
-    summary:
-      'A chatbot that answers questions about the company from its own documents and shows where each answer came from. The hard part was messy input (scanned PDFs, text PDFs, Word files, spreadsheets and web pages), so I built an ingestion pipeline for every format and benchmarked four OCR engines on Vietnamese scans. The knowledge base updates by file hash, so only changed documents are re-processed, and the bot runs on the OpenAI API or on local models through Ollama.',
-    highlights: [
-      { value: '5', label: 'document formats ingested' },
-      { value: '4', label: 'OCR engines benchmarked on Vietnamese scans' },
-      { value: '5', label: 'chatbot platforms compared with cost estimates' },
-      { value: '1,400', label: 'max characters per heading-aware chunk' },
-    ],
-    stack: ['Python', 'LangChain', 'OpenAI API', 'Milvus', 'Ollama', 'PaddleOCR', 'Tesseract', 'EasyOCR', 'Streamlit'],
-    architecture: {
-      rows: [
-        {
-          nodes: [
-            { label: 'PDF (text)' },
-            { label: 'PDF (scan) → OCR' },
-            { label: 'Word' },
-            { label: 'Excel / CSV' },
-            { label: 'Web pages' },
-          ],
-        },
-        { nodes: [{ label: 'Normalize + chunk', detail: 'Unicode NFC · heading-aware chunks ≤ 1,400 chars, overlap 120' }] },
-        { nodes: [{ label: 'Embeddings', detail: 'OpenAI text-embedding-3-small or multilingual MiniLM' }] },
-        {
-          nodes: [
-            { label: 'Milvus', detail: 'HNSW (M=8, efConstruction=200), cosine' },
-            { label: 'File-hash registry', detail: 'Versioned add / update / delete' },
-          ],
-        },
-        { nodes: [{ label: 'Streamlit chat', detail: 'Question → top-k chunks → prompt with sources' }] },
-        { nodes: [{ label: 'LLM', detail: 'OpenAI API or a local model via Ollama' }] },
-      ],
-      notes: [
-        'Two separate flows: offline ingestion into the vector store, and online question answering.',
-        'Every chunk carries its source, page and heading path, so answers can cite where they came from and a changed file only replaces its own chunks.',
-        'Local models through Ollama keep internal documents on company machines when needed.',
-      ],
-    },
-    links: [],
-    codeNote: 'Company internal code. The repository belongs to GSoft and is not public.',
-  },
-  {
     id: 'viquad',
     building: 'library',
+    category: 'Academic',
+    tagline: 'Vietnamese question answering',
     title: 'Vietnamese Question Answering on UIT-ViQuAD 2.0',
     subtitle: 'Academic project',
     period: 'Jul 2025',
@@ -233,8 +274,7 @@ export const PROJECTS: Project[] = [
     highlights: [
       { value: '0.80', label: 'F1 with XLM-R Large' },
       { value: '0.64', label: 'exact match (EM)' },
-      { value: '35,000+', label: 'Vietnamese questions, about a third unanswerable' },
-      { value: '3', label: 'multilingual models compared' },
+      { value: '+8 F1', label: 'over XLM-R Base, from model size alone' },
     ],
     stack: ['PyTorch', 'Hugging Face Transformers', 'Kaggle (2× T4)'],
     architecture: {
@@ -258,6 +298,8 @@ export const PROJECTS: Project[] = [
   {
     id: 'ir',
     building: 'court',
+    category: 'Academic',
+    tagline: 'Search over Vietnamese law',
     title: 'Legal Document Search: Vector Space & Language Models',
     subtitle: 'Academic project · team of 3',
     period: 'Jun 2025',
@@ -265,10 +307,8 @@ export const PROJECTS: Project[] = [
     summary:
       'A search engine over 24 consolidated Vietnamese legal texts, built with two classic retrieval families: TF-IDF with cosine similarity, and query-likelihood language models. Vietnamese writes many words as several syllables, so the pipeline normalizes text, segments words with underthesea and pyvi, and removes a custom list of legal stopwords. The team compared Laplace and interpolation smoothing, and unigram and bigram models, to see how each one changes the ranking.',
     highlights: [
-      { value: '24', label: 'consolidated legal texts indexed' },
-      { value: '2', label: 'retrieval model families' },
-      { value: '2', label: 'smoothing methods compared' },
-      { value: '2', label: 'Vietnamese word segmenters' },
+      { value: '24', label: 'consolidated legal texts made searchable' },
+      { value: 'TF-IDF + LM', label: 'two ranking approaches implemented and compared' },
     ],
     stack: ['Python', 'scikit-learn', 'underthesea', 'pyvi'],
     architecture: {

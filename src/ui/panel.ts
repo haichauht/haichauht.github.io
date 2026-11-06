@@ -7,6 +7,7 @@ const TAB_LABEL: Record<TabId, string> = { overview: 'Overview', architecture: '
 export type PanelHandlers = {
   onClose(): void;
   onNext(id: ProjectId): void;
+  onPrev(id: ProjectId): void;
   onTab(id: ProjectId, tab: TabId): void;
 };
 
@@ -52,12 +53,14 @@ export class Panel {
       e.preventDefault();
     });
 
+    const prev = el('button', { class: 'prev btn', type: 'button' }, ['← Previous']);
+    prev.addEventListener('click', () => this.h.onPrev(p.id));
     const next = el('button', { class: 'next btn', type: 'button' }, ['Next project →']);
     next.addEventListener('click', () => this.h.onNext(p.id));
 
     this.mount(
-      [el('p', { class: 'eyebrow' }, [`${p.period} · ${p.subtitle}`]), el('h2', { id: 'panel-title', tabindex: '-1' }, [p.title])],
-      [tablist, body, el('footer', { class: 'panel-foot' }, [next])],
+      [el('p', { class: 'eyebrow' }, [el('span', { class: 'badge', 'data-cat': p.category }, [p.category]), ` ${p.period} · ${p.subtitle}`]), el('h2', { id: 'panel-title', tabindex: '-1' }, [p.title])],
+      [tablist, body, el('footer', { class: 'panel-foot' }, [prev, next])],
       opener,
       p.building,
     );
@@ -131,8 +134,15 @@ export class Panel {
           { class: 'stats' },
           p.highlights.map((s) => el('li', {}, [el('strong', {}, [s.value]), el('span', {}, [s.label])])),
         ),
+        p.links.length
+          ? el('div', { class: 'quick-links' }, p.links.map((l) => el('a', { class: 'btn small', href: l.url, target: '_blank', rel: 'noopener' }, [l.label, ' ↗'])))
+          : null,
+        p.myRole?.length ? el('h3', { class: 'sub' }, ['My role']) : null,
+        p.myRole?.length ? el('ul', { class: 'bullets' }, p.myRole.map((r) => el('li', {}, [r]))) : null,
         el('h3', { class: 'sub' }, ['Stack']),
         el('ul', { class: 'chips' }, p.stack.map((s) => el('li', {}, [s]))),
+        p.lessons?.length ? el('h3', { class: 'sub' }, ['Lessons learned']) : null,
+        p.lessons?.length ? el('ul', { class: 'bullets' }, p.lessons.map((r) => el('li', {}, [r]))) : null,
       ]);
     }
     if (tab === 'architecture') return renderDiagram(p.architecture);

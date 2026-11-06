@@ -13,7 +13,7 @@ const FORBIDDEN = ['[điền', 'TODO', 'TBD', 'lorem'];
 
 describe('projects', () => {
   it('lists the six projects in order with unique buildings', () => {
-    expect(PROJECTS.map((p) => p.id)).toEqual(['vivi', 'labs', 'vric', 'gsoft', 'viquad', 'ir']);
+    expect(PROJECTS.map((p) => p.id)).toEqual(['vivi', 'gsoft', 'labs', 'vric', 'viquad', 'ir']);
     const kinds = PROJECTS.map((p) => p.building);
     expect(new Set(kinds).size).toBe(6);
     expect(kinds).not.toContain('home');
