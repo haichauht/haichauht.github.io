@@ -6,7 +6,7 @@
 
 **Architecture:** Vite + TypeScript, no engine. Pure modules (iso math, A*, map, character, scale, picking, routes) are unit-tested; a Canvas 2D renderer draws code-defined pixel art into a low-res buffer scaled by an integer device-pixel factor; an HTML overlay (HUD, building label buttons, panel, list) renders content from typed data files.
 
-**Tech Stack:** Vite, TypeScript (strict), Vitest + happy-dom, Canvas 2D, Google Fonts (Pixelify Sans, Inter), GitHub Pages via Actions.
+**Tech Stack:** Vite, TypeScript (strict), Vitest + happy-dom, Canvas 2D, Google Fonts (VT323, Inter), GitHub Pages via Actions.
 
 **Spec:** `docs/superpowers/specs/2026-11-06-pixel-town-portfolio-design.md`
 

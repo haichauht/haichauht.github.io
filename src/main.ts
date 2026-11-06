@@ -1,2 +1,226 @@
-// Wired up in Task 10.
-export {};
+import './styles.css';
+import { tileToScreen } from './engine/iso';
+import { findPath } from './engine/pathfinding';
+import type { Pt } from './engine/types';
+import { PROFILE } from './content/profile';
+import { PROJECTS } from './content/projects';
+import type { ProjectId } from './content/types';
+import { BUILDINGS, GRID, SPAWN, isBlocked, type Building } from './world/map';
+import { BUILDING_HEIGHT } from './world/buildings';
+import { Character } from './world/character';
+import type { Target } from './world/picking';
+import { Renderer, buildingLabelAnchor, characterHeadAnchor } from './render/renderer';
+import { attachInput } from './input/input';
+import { Panel } from './ui/panel';
+import { Labels } from './ui/labels';
+import { ProjectList } from './ui/list';
+import { mountHud } from './ui/hud';
+import { parseHash, toHash, type Route } from './ui/route';
+import { el } from './ui/dom';
+
+const overlay = document.getElementById('overlay')!;
+const canvas = document.getElementById('town') as HTMLCanvasElement;
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+const buildingOf = (id: ProjectId | 'home') => BUILDINGS.find((b) => b.id === id)!;
+const projectOf = (id: ProjectId) => PROJECTS.find((p) => p.id === id)!;
+
+function setHash(hash: string | null): void {
+  history.replaceState(null, '', hash ?? `${location.pathname}${location.search}`);
+}
+
+// ---- game state -------------------------------------------------------------
+let renderer: Renderer | null = null;
+let labels: Labels | null = null;
+const character = new Character(SPAWN);
+let hover: string | null = null;
+let pending: { route: Route; opener?: HTMLElement } | null = null;
+let hint: HTMLElement | null = null;
+let raf = 0;
+let last = 0;
+
+// ---- UI -------------------------------------------------------------------
+const panel = new Panel(overlay, {
+  onClose: () => setHash(null),
+  onNext: (id) => {
+    const i = PROJECTS.findIndex((p) => p.id === id);
+    const next = PROJECTS[(i + 1) % PROJECTS.length]!;
+    showRoute({ kind: 'project', id: next.id, tab: 'overview' }, labels?.element(next.id));
+  },
+  onTab: (id, tab) => setHash(toHash({ kind: 'project', id, tab })),
+});
+
+const list = new ProjectList(
+  overlay,
+  PROJECTS,
+  (id) => {
+    list.hide();
+    showRoute({ kind: 'project', id, tab: 'overview' }, labels?.element(id));
+  },
+  () => {
+    list.hide();
+    showRoute({ kind: 'home' }, labels?.element('home'));
+  },
+);
+
+mountHud(overlay, PROFILE, {
+  onList: () => list.show(),
+  onHome: () => showRoute({ kind: 'home' }, labels?.element('home')),
+});
+
+function openPanel(route: Route, opener?: HTMLElement): void {
+  if (route.kind === 'home') panel.openProfile(PROFILE, opener);
+  else panel.openProject(projectOf(route.id), route.tab, opener);
+  setHash(toHash(route));
+}
+
+/** Jump straight to a route: character to the door, panel open. */
+function showRoute(route: Route, opener?: HTMLElement): void {
+  if (renderer) {
+    character.teleport(buildingOf(route.kind === 'home' ? 'home' : route.id).door);
+    pending = null;
+    renderer.resumeFollow();
+    dismissHint();
+    invalidate();
+  }
+  openPanel(route, opener);
+}
+
+const routeFor = (b: Building): Route => (b.id === 'home' ? { kind: 'home' } : { kind: 'project', id: b.id, tab: 'overview' });
+
+function walkTo(goal: Pt, then: { route: Route; opener?: HTMLElement } | null): void {
+  dismissHint();
+  if (reducedMotion.matches) {
+    character.teleport(goal);
+    pending = null;
+    if (then) openPanel(then.route, then.opener);
+    invalidate();
+    return;
+  }
+  const path = findPath(GRID, character.anchor(), goal);
+  if (path === null || (path.length === 0 && !character.isMoving())) {
+    pending = null;
+    if (then) openPanel(then.route, then.opener);
+    return;
+  }
+  character.setPath(path);
+  pending = then;
+  renderer?.resumeFollow();
+  invalidate();
+}
+
+function onTarget(t: Target, opener?: HTMLElement): void {
+  if (t.kind === 'building') {
+    walkTo(t.building.door, { route: routeFor(t.building), opener: opener ?? labels?.element(t.building.id) });
+  } else {
+    walkTo(t.tile, null);
+  }
+}
+
+function invalidate(): void {
+  if (!raf && renderer) raf = requestAnimationFrame(frame);
+}
+
+function focusPoint(): Pt {
+  const t = tileToScreen(character.pos.x, character.pos.y);
+  return { x: t.sx, y: t.sy };
+}
+
+function frame(now: number): void {
+  raf = 0;
+  const r = renderer;
+  if (!r) return;
+  const dt = last ? Math.min(now - last, 50) : 16;
+  last = now;
+  if (character.update(dt) === 'arrived' && pending) {
+    const p = pending;
+    pending = null;
+    openPanel(p.route, p.opener);
+  }
+  const easing = r.follow(focusPoint(), dt, reducedMotion.matches);
+  r.draw({ character, hover, timeMs: now });
+  labels?.position((b) => {
+    const a = buildingLabelAnchor(b, BUILDING_HEIGHT[b.kind]);
+    return r.worldToCss(a.x, a.y);
+  });
+  if (hint) {
+    const a = characterHeadAnchor(character);
+    const p = r.worldToCss(a.x, a.y);
+    hint.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(p.y)}px) translate(-50%, 0)`;
+  }
+  if (character.isMoving() || easing) invalidate();
+  else last = 0;
+}
+
+function dismissHint(): void {
+  hint?.remove();
+  hint = null;
+}
+
+function startGame(): void {
+  const r = new Renderer(canvas);
+  renderer = r;
+  labels = new Labels(overlay, BUILDINGS, (b, btn) => onTarget({ kind: 'building', building: b }, btn));
+  const touch = window.matchMedia('(pointer: coarse)').matches;
+  hint = el('div', { class: 'hint', role: 'status' }, [touch ? 'Tap a building to explore my projects' : 'Click a building to explore my projects']);
+  overlay.append(hint);
+
+  const resize = () => {
+    r.resize(window.innerWidth, window.innerHeight, window.devicePixelRatio || 1);
+    r.follow(focusPoint(), 0, true);
+    invalidate();
+  };
+  window.addEventListener('resize', resize);
+  window.addEventListener('orientationchange', resize);
+  resize();
+
+  attachInput(canvas, {
+    toWorld: (cx, cy) => r.cssToWorld(cx, cy),
+    from: () => character.anchor(),
+    onTarget: (t) => onTarget(t),
+    onHover: (id) => {
+      if (id === hover) return;
+      hover = id;
+      labels?.setHover(id);
+      invalidate();
+    },
+    onPan: (dx, dy) => {
+      r.panBy(dx, dy);
+      invalidate();
+    },
+    onStep: (dx, dy) => {
+      const a = character.anchor();
+      const next = { x: a.x + dx, y: a.y + dy };
+      if (!isBlocked(next.x, next.y)) walkTo(next, null);
+    },
+    onEscape: () => {
+      if (panel.isOpen()) panel.close();
+      else if (list.isOpen()) list.hide();
+    },
+  });
+
+  // The tower light blinks slowly without keeping a full animation loop alive.
+  window.setInterval(() => {
+    if (document.visibilityState === 'visible') invalidate();
+  }, 600);
+}
+
+// ---- boot -----------------------------------------------------------------
+try {
+  startGame();
+} catch {
+  renderer = null;
+  document.body.classList.add('no-canvas');
+  list.setNotice('This browser cannot draw the pixel town, so here is the list view instead.');
+  list.show();
+}
+
+if (new URLSearchParams(location.search).get('view') === 'list') list.show();
+
+const initial = parseHash(location.hash);
+if (initial) showRoute(initial);
+
+window.addEventListener('hashchange', () => {
+  const r = parseHash(location.hash);
+  if (r) showRoute(r);
+});

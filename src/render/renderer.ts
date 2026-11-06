@@ -9,7 +9,7 @@ import { BENCH, CHAR_BACK, CHAR_FRONT, FLOWERS, LAMP, TREE } from '../world/spri
 import { computeScale } from './scale';
 
 /** World-space rectangle that must be visible to show the whole town. */
-export const WORLD_BOUNDS = { minX: -MAP_H * 16 - 16, minY: -60, w: (MAP_W + MAP_H) * 16 + 32, h: 472 };
+export const WORLD_BOUNDS = { minX: -MAP_H * 16 - 16, minY: -40, w: (MAP_W + MAP_H) * 16 + 32, h: (MAP_W + MAP_H) * 8 + 16 + 40 + 12 };
 
 export type Scene = { character: Character; hover: string | null; timeMs: number };
 
@@ -230,8 +230,8 @@ export function buildingLabelAnchor(b: Building, height: number): Pt {
   return { x: t.sx, y: t.sy - height - 6 };
 }
 
-/** World point above the character's head. */
+/** World point just below the character's feet (for the hint bubble). */
 export function characterHeadAnchor(c: Character): Pt {
   const t = tileToScreen(c.pos.x, c.pos.y);
-  return { x: t.sx, y: t.sy + 8 - 24 };
+  return { x: t.sx, y: t.sy + 8 + 8 };
 }
