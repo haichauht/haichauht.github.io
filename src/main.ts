@@ -17,6 +17,7 @@ import { ProjectList } from './ui/list';
 import { mountHud } from './ui/hud';
 import { parseHash, toHash, type Route } from './ui/route';
 import { el } from './ui/dom';
+import { characterStatus } from './ui/status';
 import { SeaNotes } from './ui/sea';
 import { SEA_NOTES } from './world/sea';
 
@@ -38,7 +39,14 @@ let seaNotes: SeaNotes | null = null;
 const character = new Character(SPAWN);
 let hover: string | null = null;
 let pending: { route: Route; opener?: HTMLElement } | null = null;
-let hint: HTMLElement | null = null;
+let bubble: HTMLElement | null = null;
+let bubbleText: HTMLElement | null = null;
+let startBtn: HTMLElement | null = null;
+let greeted = false;
+let destination: string | null = null;
+let reading: string | null = null;
+let tip = 0;
+const touchScreen = window.matchMedia('(pointer: coarse)').matches;
 let raf = 0;
 let last = 0;
 
@@ -46,6 +54,8 @@ let last = 0;
 const panel = new Panel(overlay, {
   onClose: () => {
     setHash(null);
+    reading = null;
+    updateBubble();
     syncInset();
   },
   onNext: (id) => {
@@ -74,11 +84,23 @@ mountHud(overlay, PROFILE, {
   onHome: (btn) => showRoute({ kind: 'home' }, btn),
 });
 
+const nameOf = (route: Route) => buildingOf(route.kind === 'home' ? 'home' : route.id).label;
+
 function openPanel(route: Route, opener?: HTMLElement): void {
   if (route.kind === 'home') panel.openProfile(PROFILE, opener);
   else panel.openProject(projectOf(route.id), route.tab, opener);
   setHash(toHash(route));
+  reading = nameOf(route);
+  destination = null;
+  updateBubble();
   syncInset();
+}
+
+/** Keep the speech bubble's text in sync with what the character is doing. */
+function updateBubble(): void {
+  if (!bubbleText) return;
+  const text = characterStatus({ moving: character.isMoving(), destination, reading, tip, touch: touchScreen, greeted });
+  if (bubbleText.textContent !== text) bubbleText.textContent = text;
 }
 
 /** On wide screens the side panel covers the right of the map, so re-centre the town in what is left. */
@@ -121,6 +143,8 @@ function walkTo(goal: Pt, then: { route: Route; opener?: HTMLElement } | null): 
   }
   character.setPath(path);
   pending = then;
+  destination = then ? nameOf(then.route) : null;
+  updateBubble();
   renderer?.resumeFollow();
   invalidate();
 }
@@ -148,10 +172,14 @@ function frame(now: number): void {
   if (!r) return;
   const dt = last ? Math.min(now - last, 50) : 16;
   last = now;
-  if (character.update(dt) === 'arrived' && pending) {
-    const p = pending;
-    pending = null;
-    openPanel(p.route, p.opener);
+  if (character.update(dt) === 'arrived') {
+    destination = null;
+    if (pending) {
+      const p = pending;
+      pending = null;
+      openPanel(p.route, p.opener);
+    }
+    updateBubble();
   }
   const easing = r.follow(focusPoint(), dt, reducedMotion.matches);
   r.draw({ character, hover, timeMs: now });
@@ -160,18 +188,21 @@ function frame(now: number): void {
     return r.worldToCss(a.x, a.y);
   });
   seaNotes?.position((x, y) => r.worldToCss(x, y));
-  if (hint) {
+  if (bubble) {
     const a = characterHeadAnchor(character);
     const p = r.worldToCss(a.x, a.y);
-    hint.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(p.y)}px) translate(-50%, 0)`;
+    bubble.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(p.y)}px) translate(-50%, -100%)`;
   }
   if (character.isMoving() || easing) invalidate();
   else last = 0;
 }
 
+/** First interaction: drop the greeting and the "Start with ViVi" button; the bubble stays. */
 function dismissHint(): void {
-  hint?.remove();
-  hint = null;
+  greeted = true;
+  startBtn?.remove();
+  startBtn = null;
+  updateBubble();
 }
 
 function startGame(): void {
@@ -179,14 +210,19 @@ function startGame(): void {
   renderer = r;
   seaNotes = new SeaNotes(overlay, SEA_NOTES);
   labels = new Labels(overlay, BUILDINGS, (b, btn) => onTarget({ kind: 'building', building: b }, btn));
-  const touch = window.matchMedia('(pointer: coarse)').matches;
   const start = el('button', { class: 'btn small primary', type: 'button' }, ['Start with ViVi →']);
-  start.addEventListener('click', () => onTarget({ kind: 'building', building: buildingOf('vivi') }, start));
-  hint = el('div', { class: 'hint', role: 'status' }, [
-    el('span', {}, [touch ? 'Tap a building to explore my projects' : 'Click a building to explore my projects']),
-    start,
-  ]);
-  overlay.append(hint);
+  start.addEventListener('click', () => onTarget({ kind: 'building', building: buildingOf('vivi') }, labels?.element('vivi')));
+  startBtn = start;
+  bubbleText = el('span', { class: 'bubble-text' });
+  bubble = el('div', { class: 'bubble', role: 'status' }, [bubbleText, start]);
+  overlay.append(bubble);
+  updateBubble();
+  // While idle, the character cycles through short usage tips.
+  window.setInterval(() => {
+    if (!greeted || character.isMoving() || reading) return;
+    tip += 1;
+    updateBubble();
+  }, 4500);
 
   const resize = () => {
     r.resize(window.innerWidth, window.innerHeight, window.devicePixelRatio || 1);

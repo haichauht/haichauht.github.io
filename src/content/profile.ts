@@ -8,7 +8,7 @@ export const PROFILE: Profile = {
   summary: [
     'Computer Science graduate (UIT, VNU-HCM, 2026), selected for Cohort 3 of the VinGroup Applied AI Talent Program.',
     'I build practical AI applications (AI agents, RAG chatbots and LLM API integrations) and measure them by business outcomes such as task success rate and cost per completed booking.',
-    'I worked on ad click prediction (on simulated data) during a VinUniversity research internship, and I want to apply AI and automation to performance marketing. Based in Hanoi and available full-time.',
+    'I worked on ad click prediction (on simulated data) during a VinUniversity research internship, and I want to apply AI and automation to performance marketing. Based in Hanoi, open to full-time roles in Hanoi, Da Nang or Ho Chi Minh City.',
   ],
   education: {
     school: 'University of Information Technology, VNU-HCM',

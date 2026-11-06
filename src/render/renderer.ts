@@ -278,8 +278,8 @@ export function buildingLabelAnchor(b: Building, height: number): Pt {
   return { x: t.sx, y: t.sy - height - 6 };
 }
 
-/** World point just below the character's feet (for the hint bubble). */
+/** World point just above the character's head (for the speech bubble). */
 export function characterHeadAnchor(c: Character): Pt {
   const t = tileToScreen(c.pos.x, c.pos.y);
-  return { x: t.sx, y: t.sy + 8 + 8 };
+  return { x: t.sx, y: t.sy + 8 - 26 };
 }
