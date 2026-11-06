@@ -25,7 +25,7 @@ Portfolio của Huynh Thi Hai Chau (AI Application Engineer) dưới dạng mộ
 
 - Pixel art isometric kiểu Habbo, ô lát hình thoi 32×16 pixel.
 - Toàn bộ hình ảnh vẽ bằng code: khối nhà isometric dựng từ hình học có đổ bóng theo palette, còn nhân vật và chi tiết nhỏ là ma trận pixel trong code. Không dùng asset ngoài.
-- Vẽ lên một canvas độ phân giải thấp, sau đó phóng to theo bội số nguyên **pixel thiết bị** với `image-rendering: pixelated`. Mỗi pixel art rộng 2 CSS px trên màn hình rộng từ 700px trở lên, và 1 CSS px trên điện thoại (vẫn sắc nét vì mỗi pixel art phủ trọn 2–3 pixel thật của màn hình). Màn hình rất lớn được phóng to thêm nếu bản đồ vẫn vừa. Nếu màn hình đủ chỗ thì hiện toàn bộ bản đồ; nếu không, camera bám theo nhân vật và người xem có thể kéo để xem quanh.
+- Vẽ lên một canvas độ phân giải thấp, sau đó phóng to theo bội số nguyên **pixel thiết bị** với `image-rendering: pixelated`. Mỗi pixel art rộng 2 CSS px trên màn hình rộng từ 700px trở lên (được thu xuống tối thiểu khoảng 1.25 CSS px, vẫn theo bội số nguyên pixel thiết bị, để bản đồ hiện trọn), và 1 CSS px trên điện thoại (vẫn sắc nét vì mỗi pixel art phủ trọn 2–3 pixel thật của màn hình). Màn hình rất lớn được phóng to thêm nếu bản đồ vẫn vừa. Nếu màn hình đủ chỗ thì hiện toàn bộ bản đồ; nếu không, camera bám theo nhân vật và người xem có thể kéo để xem quanh.
 - Biển tên toà nhà là nút HTML đặt đè lên canvas, không vẽ vào canvas, để chữ luôn đọc được ở mọi tỉ lệ và Tab/Enter hoạt động tự nhiên.
 - Palette ấm, giới hạn khoảng 32 màu: cỏ xanh, đường lát màu be, nước xanh dương, mỗi toà nhà có một màu nhận diện riêng.
 - Font: Pixelify Sans cho tiêu đề và nhãn, Inter cho phần chữ dài trong bảng thông tin để dễ đọc.
