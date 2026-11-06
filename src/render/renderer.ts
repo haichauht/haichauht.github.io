@@ -5,12 +5,13 @@ import { BUILDINGS, DECOR, MAP_H, MAP_W, tileAt, type Building, type Decor } fro
 import { drawBuilding, fillPolygon } from '../world/buildings';
 import { compareDepth } from '../world/depth';
 import type { Character } from '../world/character';
-import { BENCH, CHAR_BACK, CHAR_FRONT, FLOWERS, LAMP, TREE } from '../world/sprites';
+import { BENCH, BOAT, BUOY, CAP, CHAR_BACK, CHAR_FRONT, FLOWERS, LAMP, LIGHTHOUSE, TREE } from '../world/sprites';
+import { SEA_NOTES, type SeaNote } from '../world/sea';
 import { computeScale } from './scale';
 import { clampCamera } from './camera';
 
 /** World-space rectangle that must be visible to show the whole town. */
-export const WORLD_BOUNDS = { minX: -MAP_H * 16 - 16, minY: -40, w: (MAP_W + MAP_H) * 16 + 32, h: (MAP_W + MAP_H) * 8 + 16 + 40 + 12 };
+export const WORLD_BOUNDS = { minX: -MAP_H * 16 - 16, minY: -50, w: (MAP_W + MAP_H) * 16 + 32, h: (MAP_W + MAP_H) * 8 + 16 + 50 + 12 };
 
 export type Scene = { character: Character; hover: string | null; timeMs: number };
 
@@ -190,6 +191,7 @@ export class Renderer {
 
     const ox = -v.x;
     const oy = -v.y;
+    for (const n of SEA_NOTES) this.drawSeaNote(ctx, n, ox, oy, scene.timeMs);
     const items: Drawable[] = [];
     for (const b of BUILDINGS) items.push({ kind: 'building', b, x: b.x, y: b.y, size: b.size });
     for (const d of DECOR) items.push({ kind: 'decor', d, x: d.x, y: d.y });
@@ -214,6 +216,46 @@ export class Renderer {
 
     this.ctx.imageSmoothingEnabled = false;
     this.ctx.drawImage(this.buffer, 0, 0, this.buffer.width * this.scale, this.buffer.height * this.scale);
+  }
+
+  private drawSeaNote(ctx: CanvasRenderingContext2D, n: SeaNote, ox: number, oy: number, timeMs: number): void {
+    const x = Math.round(n.x + ox);
+    const y = Math.round(n.y + oy);
+    const tick = Math.floor(timeMs / 600) % 2;
+    // Sea decorations are drawn at 2× so they read as clearly as the town at a glance.
+    const islet = () => {
+      fillPolygon(ctx, [{ x: x - 36, y: y + 2 }, { x, y: y - 16 }, { x: x + 36, y: y + 2 }, { x, y: y + 20 }], '#e3d3a8');
+      fillPolygon(ctx, [{ x: x - 26, y }, { x, y: y - 13 }, { x: x + 26, y }, { x, y: y + 13 }], '#64b54e');
+      fillPolygon(ctx, [{ x: x - 36, y: y + 2 }, { x, y: y + 20 }, { x, y: y + 25 }, { x: x - 36, y: y + 7 }], '#a8845a');
+      fillPolygon(ctx, [{ x, y: y + 20 }, { x: x + 36, y: y + 2 }, { x: x + 36, y: y + 7 }, { x, y: y + 25 }], '#8a6a45');
+    };
+    const sprite = (rows: string[], cx: number, bottom: number) => {
+      const s = makeSprite(rows);
+      ctx.drawImage(s, Math.round(cx - s.width), Math.round(bottom - s.height * 2), s.width * 2, s.height * 2);
+    };
+    const ripple = (cx: number, cy: number, w: number) => {
+      ctx.fillStyle = '#9fd3f5';
+      ctx.fillRect(cx - w, cy, w - 2, 1);
+      ctx.fillRect(cx + 3, cy + 1, w - 3, 1);
+    };
+    if (n.kind === 'lighthouse') {
+      islet();
+      sprite(LIGHTHOUSE, x, y + 4);
+      if (tick === 0) fillPolygon(ctx, [{ x: x + 6, y: y - 20 }, { x: x + 46, y: y - 30 }, { x: x + 46, y: y - 10 }], 'rgba(255, 236, 130, 0.75)');
+    } else if (n.kind === 'cap') {
+      islet();
+      sprite(CAP, x, y + 2);
+    } else if (n.kind === 'boat') {
+      sprite(BOAT, x, y - tick * 2);
+      ripple(x, y + 2, 20);
+      ripple(x + 6, y + 6, 12);
+    } else {
+      [-26, 0, 26].forEach((dx, i) => {
+        const bob = (tick + i) % 2;
+        sprite(BUOY, x + dx, y - bob * 2);
+        ripple(x + dx, y + 2, 8);
+      });
+    }
   }
 
   private drawCharacter(ctx: CanvasRenderingContext2D, c: Character, ox: number, oy: number): void {

@@ -132,3 +132,58 @@ export const PAPERS = [
   'kwwwwwwk',
   '.kkkkkk.',
 ];
+
+export const LIGHTHOUSE = [
+  '...kkkk...',
+  '..kyyyyk..',
+  '..kYyyYk..',
+  '.kkkkkkkk.',
+  '..kwwwwk..',
+  '..krrrrk..',
+  '..kwwwwk..',
+  '..krrrrk..',
+  '.kwwwwwwk.',
+  '.krrrrrrk.',
+  '.kwwwwwwk.',
+  '.krrrrrrk.',
+  'kwwwwwwwwk',
+  'kkkkkkkkkk',
+];
+
+export const BOAT = [
+  '.........k..........',
+  '.........kk.........',
+  '.........kwk........',
+  '.........kwwk.......',
+  '.........kwwwk......',
+  '........kkwwwwk.....',
+  '.......kwkwwwwwk....',
+  '......kwwkwwwwwwk...',
+  '.....kwwwkwwwwwwwk..',
+  '....kkkkkkkkkkkkkkk.',
+  '..........k.........',
+  'kkkkkkkkkkkkkkkkkkkk',
+  '.kttttttttttttttttk.',
+  '..kTTTTTTTTTTTTTTk..',
+  '...kkkkkkkkkkkkkk...',
+];
+
+export const BUOY = [
+  '..kk..',
+  '.krrk.',
+  '.kwwk.',
+  'krrrrk',
+  'kwwwwk',
+  'krrrrk',
+  '.kkkk.',
+];
+
+export const CAP = [
+  '......kk......',
+  '....kkNNkk....',
+  '..kkNNNNNNkk..',
+  'kkNNNNNNNNNNkk',
+  '..kkNNNNNNkky.',
+  '....kNNNNk..y.',
+  '....kkkkkk..Y.',
+];

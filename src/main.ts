@@ -17,6 +17,8 @@ import { ProjectList } from './ui/list';
 import { mountHud } from './ui/hud';
 import { parseHash, toHash, type Route } from './ui/route';
 import { el } from './ui/dom';
+import { SeaNotes } from './ui/sea';
+import { SEA_NOTES } from './world/sea';
 
 const overlay = document.getElementById('overlay')!;
 const canvas = document.getElementById('town') as HTMLCanvasElement;
@@ -32,6 +34,7 @@ function setHash(hash: string | null): void {
 // ---- game state -------------------------------------------------------------
 let renderer: Renderer | null = null;
 let labels: Labels | null = null;
+let seaNotes: SeaNotes | null = null;
 const character = new Character(SPAWN);
 let hover: string | null = null;
 let pending: { route: Route; opener?: HTMLElement } | null = null;
@@ -156,6 +159,7 @@ function frame(now: number): void {
     const a = buildingLabelAnchor(b, BUILDING_HEIGHT[b.kind]);
     return r.worldToCss(a.x, a.y);
   });
+  seaNotes?.position((x, y) => r.worldToCss(x, y));
   if (hint) {
     const a = characterHeadAnchor(character);
     const p = r.worldToCss(a.x, a.y);
@@ -173,6 +177,7 @@ function dismissHint(): void {
 function startGame(): void {
   const r = new Renderer(canvas);
   renderer = r;
+  seaNotes = new SeaNotes(overlay, SEA_NOTES);
   labels = new Labels(overlay, BUILDINGS, (b, btn) => onTarget({ kind: 'building', building: b }, btn));
   const touch = window.matchMedia('(pointer: coarse)').matches;
   const start = el('button', { class: 'btn small primary', type: 'button' }, ['Start with ViVi →']);
