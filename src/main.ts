@@ -53,19 +53,14 @@ const panel = new Panel(overlay, {
 const list = new ProjectList(
   overlay,
   PROJECTS,
-  (id) => {
-    list.hide();
-    showRoute({ kind: 'project', id, tab: 'overview' }, labels?.element(id));
-  },
-  () => {
-    list.hide();
-    showRoute({ kind: 'home' }, labels?.element('home'));
-  },
+  // The list stays open underneath the panel, so closing the panel returns to the card.
+  (id, card) => showRoute({ kind: 'project', id, tab: 'overview' }, card),
+  (card) => showRoute({ kind: 'home' }, card),
 );
 
 mountHud(overlay, PROFILE, {
-  onList: () => list.show(),
-  onHome: () => showRoute({ kind: 'home' }, labels?.element('home')),
+  onList: (btn) => list.show(btn),
+  onHome: (btn) => showRoute({ kind: 'home' }, btn),
 });
 
 function openPanel(route: Route, opener?: HTMLElement): void {

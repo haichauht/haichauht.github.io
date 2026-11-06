@@ -82,3 +82,32 @@ describe('Panel', () => {
     expect(root.querySelector(`a[href="${PROFILE.cvUrl}"]`)).not.toBeNull();
   });
 });
+
+import { ProjectList } from '../src/ui/list';
+
+describe('ProjectList', () => {
+  it('makes the rest of the overlay inert while open and restores focus on hide', () => {
+    document.body.innerHTML = '<div id="ov"><header class="hud"><button id="listBtn">Project list</button></header><div class="labels"></div></div>';
+    const ov = document.getElementById('ov')!;
+    const list = new ProjectList(ov, PROJECTS, () => {}, () => {});
+    const btn = document.getElementById('listBtn') as HTMLButtonElement;
+    list.show(btn);
+    expect(ov.querySelector('.hud')!.hasAttribute('inert')).toBe(true);
+    expect(ov.querySelector('.labels')!.hasAttribute('inert')).toBe(true);
+    list.hide();
+    expect(ov.querySelector('.hud')!.hasAttribute('inert')).toBe(false);
+    expect(document.activeElement).toBe(btn);
+  });
+
+  it('passes the clicked card as the opener and stays open underneath', () => {
+    document.body.innerHTML = '<div id="ov"></div>';
+    const ov = document.getElementById('ov')!;
+    let opener: HTMLElement | null = null;
+    const list = new ProjectList(ov, PROJECTS, (_id, el) => (opener = el), () => {});
+    list.show();
+    const card = ov.querySelector<HTMLButtonElement>('.card')!;
+    card.click();
+    expect(opener).toBe(card);
+    expect(list.isOpen()).toBe(true);
+  });
+});

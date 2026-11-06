@@ -117,9 +117,27 @@ export const DECOR: Decor[] = CANDIDATES.filter((d) => {
 
 const blockingDecor = new Set(DECOR.filter((d) => d.kind !== 'flowers').map((d) => `${d.x},${d.y}`));
 
-export function isBlocked(x: number, y: number): boolean {
+function isObstacle(x: number, y: number): boolean {
   if (!inBounds(x, y) || isWater(x, y) || buildingAt(x, y)) return true;
   return blockingDecor.has(`${x},${y}`);
+}
+
+// Tiles walled in by trees and water are treated as blocked, so clicks never resolve into them.
+const reachable = new Set<string>([`${SPAWN.x},${SPAWN.y}`]);
+for (const queue: Pt[] = [SPAWN]; queue.length > 0; ) {
+  const p = queue.shift()!;
+  for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+    const n = { x: p.x + dx, y: p.y + dy };
+    const k = `${n.x},${n.y}`;
+    if (!reachable.has(k) && !isObstacle(n.x, n.y)) {
+      reachable.add(k);
+      queue.push(n);
+    }
+  }
+}
+
+export function isBlocked(x: number, y: number): boolean {
+  return isObstacle(x, y) || !reachable.has(`${x},${y}`);
 }
 
 export const GRID: Grid = { width: MAP_W, height: MAP_H, blocked: isBlocked };

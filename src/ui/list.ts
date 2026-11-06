@@ -4,6 +4,8 @@ import { el } from './dom';
 /** Full-screen project list: the no-game way to read everything. */
 export class ProjectList {
   private node: HTMLElement;
+  private opener: HTMLElement | null = null;
+  private inerted: HTMLElement[] = [];
 
   constructor(root: HTMLElement, projects: Project[], onOpen: (id: ProjectId, el: HTMLElement) => void, onAbout: (el: HTMLElement) => void, notice?: string) {
     const close = el('button', { class: 'close', type: 'button', 'aria-label': 'Close project list' }, ['✕']);
@@ -35,14 +37,29 @@ export class ProjectList {
     root.append(this.node);
   }
 
-  show(): void {
+  /** Show the list; everything else in the overlay except panels becomes inert until hide(). */
+  show(opener?: HTMLElement): void {
+    if (opener) this.opener = opener;
     this.node.hidden = false;
+    const parent = this.node.parentElement;
+    if (parent) {
+      this.inerted = [...parent.children].filter(
+        (c): c is HTMLElement => c instanceof HTMLElement && c !== this.node && !c.classList.contains('panel') && !c.hasAttribute('inert'),
+      );
+      for (const c of this.inerted) c.setAttribute('inert', '');
+    }
     this.node.querySelector<HTMLElement>('#list-title')?.setAttribute('tabindex', '-1');
     this.node.querySelector<HTMLElement>('#list-title')?.focus();
   }
 
   hide(): void {
+    if (this.node.hidden) return;
     this.node.hidden = true;
+    for (const c of this.inerted) c.removeAttribute('inert');
+    this.inerted = [];
+    const opener = this.opener;
+    this.opener = null;
+    if (opener && opener.isConnected) opener.focus();
   }
 
   isOpen(): boolean {

@@ -1,11 +1,11 @@
 import type { Profile } from '../content/types';
 import { el } from './dom';
 
-export function mountHud(root: HTMLElement, profile: Profile, h: { onList(): void; onHome(): void }): void {
+export function mountHud(root: HTMLElement, profile: Profile, h: { onList(opener: HTMLElement): void; onHome(opener: HTMLElement): void }): void {
   const list = el('button', { class: 'btn', type: 'button' }, ['Project list']);
-  list.addEventListener('click', h.onList);
+  list.addEventListener('click', () => h.onList(list));
   const home = el('button', { class: 'btn', type: 'button' }, ['About']);
-  home.addEventListener('click', h.onHome);
+  home.addEventListener('click', () => h.onHome(home));
   root.append(
     el('header', { class: 'hud' }, [
       el('div', { class: 'brand' }, [el('h1', {}, [profile.name]), el('p', {}, [`${profile.title} · ${profile.tagline}`])]),

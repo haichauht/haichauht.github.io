@@ -14,7 +14,7 @@ export const PROJECTS: Project[] = [
       'ViVi is a chat assistant that helps customers explore VinFast cars and book a test drive on their own, plus an Internal Portal for showroom staff. The agent understands free-form requests, checks real slots in the database and always asks the customer to confirm before anything is written. I built its five-layer deterministic guardrails, the role-based portal backend and the evaluation pipeline that measures task success and cost per completed booking.',
     highlights: [
       { value: '57/57', label: 'task success on the regression subset (team result)' },
-      { value: '$0.0016', label: 'LLM cost per completed booking' },
+      { value: '~$0.0016', label: 'LLM cost per completed booking (about, team result)' },
       { value: '300', label: 'test cases I designed for the agent' },
       { value: '5', label: 'guardrail layers around the LLM' },
     ],
@@ -81,7 +81,7 @@ export const PROJECTS: Project[] = [
     id: 'labs',
     building: 'control',
     title: 'Applied AI Labs',
-    subtitle: 'LLM integration, monitoring & user research · VinGroup Applied AI Talent Program',
+    subtitle: 'Coursework · LLM integration, monitoring & user research · VinGroup Applied AI Talent Program',
     period: 'Aug 2026',
     role: 'Coursework: individual labs (Day 10, Day 13) and team labs (Day 08, Day 17–18, Day 28).',
     summary:
@@ -126,7 +126,7 @@ export const PROJECTS: Project[] = [
     id: 'vric',
     building: 'tower',
     title: 'User Foundation Model for GreenSM',
-    subtitle: 'VRIC, VinUniversity · research internship',
+    subtitle: 'VRIC, VinUniversity · research internship · simulated data',
     period: 'Sep – Oct 2026',
     role: 'AI Researcher Intern. All results are on simulated data.',
     summary:
