@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderDiagram } from '../src/ui/diagram';
-import { Panel } from '../src/ui/panel';
+import { Panel, type PanelHandlers } from '../src/ui/panel';
 import { PROJECTS } from '../src/content/projects';
 import { PROFILE } from '../src/content/profile';
 
@@ -21,13 +21,13 @@ describe('renderDiagram', () => {
 
 describe('Panel', () => {
   let root: HTMLElement;
-  let handlers: { onClose: ReturnType<typeof vi.fn>; onNext: ReturnType<typeof vi.fn>; onTab: ReturnType<typeof vi.fn> };
+  let handlers: { [K in keyof PanelHandlers]: ReturnType<typeof vi.fn<PanelHandlers[K]>> };
   let panel: Panel;
 
   beforeEach(() => {
     document.body.innerHTML = '<button id="opener">open</button><div id="root"></div>';
     root = document.getElementById('root')!;
-    handlers = { onClose: vi.fn(), onNext: vi.fn(), onTab: vi.fn() };
+    handlers = { onClose: vi.fn<PanelHandlers['onClose']>(), onNext: vi.fn<PanelHandlers['onNext']>(), onTab: vi.fn<PanelHandlers['onTab']>() };
     panel = new Panel(root, handlers);
   });
 
