@@ -25,7 +25,8 @@ Portfolio của Huynh Thi Hai Chau (AI Application Engineer) dưới dạng mộ
 
 - Pixel art isometric kiểu Habbo, ô lát hình thoi 32×16 pixel.
 - Toàn bộ hình ảnh vẽ bằng code: khối nhà isometric dựng từ hình học có đổ bóng theo palette, còn nhân vật và chi tiết nhỏ là ma trận pixel trong code. Không dùng asset ngoài.
-- Vẽ lên một canvas độ phân giải thấp, sau đó phóng to theo bội số nguyên với `image-rendering: pixelated`. Mỗi pixel art rộng ít nhất 2 CSS px. Nếu màn hình đủ rộng thì hiện toàn bộ bản đồ; nếu không (điện thoại), camera bám theo nhân vật và người xem có thể kéo để xem quanh.
+- Vẽ lên một canvas độ phân giải thấp, sau đó phóng to theo bội số nguyên **pixel thiết bị** với `image-rendering: pixelated`. Mỗi pixel art rộng 2 CSS px trên màn hình rộng từ 700px trở lên, và 1 CSS px trên điện thoại (vẫn sắc nét vì mỗi pixel art phủ trọn 2–3 pixel thật của màn hình). Màn hình rất lớn được phóng to thêm nếu bản đồ vẫn vừa. Nếu màn hình đủ chỗ thì hiện toàn bộ bản đồ; nếu không, camera bám theo nhân vật và người xem có thể kéo để xem quanh.
+- Biển tên toà nhà là nút HTML đặt đè lên canvas, không vẽ vào canvas, để chữ luôn đọc được ở mọi tỉ lệ và Tab/Enter hoạt động tự nhiên.
 - Palette ấm, giới hạn khoảng 32 màu: cỏ xanh, đường lát màu be, nước xanh dương, mỗi toà nhà có một màu nhận diện riêng.
 - Font: Pixelify Sans cho tiêu đề và nhãn, Inter cho phần chữ dài trong bảng thông tin để dễ đọc.
 - Không dùng logo hay thương hiệu của VinFast, VinUni, GSoft. Dùng hình xe điện chung chung và tên project.
@@ -73,7 +74,7 @@ Mỗi toà nhà có biển tên nổi phía trên. Khi di chuột qua hoặc đ�
   - **Architecture:** sơ đồ khối dựng từ dữ liệu, gồm các hàng node nối bằng mũi tên chạy từ trên xuống, kèm 2–4 ghi chú thiết kế. Hiển thị bằng HTML/CSS theo phong cách pixel (viền dày, bóng đổ cứng), đọc được ở chiều rộng 360px.
   - **Code:** danh sách link kèm một dòng mô tả, và gợi ý nên xem thư mục nào nếu có. Không có repo công khai thì ghi rõ "Source not public" kèm lý do và link GitHub profile.
 - **Project list:** lớp phủ toàn màn hình chứa thẻ của cả 6 project, mỗi thẻ mở cùng bảng 3 tab như trên. Trang tự vào chế độ này khi trình duyệt không có canvas 2D hoặc khi URL có `?view=list`.
-- **Deep link:** `#project/<id>` mở thẳng bảng của project đó, và cập nhật mỗi khi người xem mở một bảng.
+- **Deep link:** `#project/<id>` mở thẳng bảng của project đó, và cập nhật mỗi khi người xem mở một bảng. Có thể thêm tab, ví dụ `#project/vivi/architecture`. `#home` mở bảng About.
 
 ## 7. Nội dung
 
