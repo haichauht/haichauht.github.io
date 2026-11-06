@@ -1,0 +1,57 @@
+import type { Project, ProjectId } from '../content/types';
+import { el } from './dom';
+
+/** Full-screen project list: the no-game way to read everything. */
+export class ProjectList {
+  private node: HTMLElement;
+
+  constructor(root: HTMLElement, projects: Project[], onOpen: (id: ProjectId, el: HTMLElement) => void, onAbout: (el: HTMLElement) => void, notice?: string) {
+    const close = el('button', { class: 'close', type: 'button', 'aria-label': 'Close project list' }, ['✕']);
+    close.addEventListener('click', () => this.hide());
+    const about = el('button', { class: 'card about', type: 'button', 'data-accent': 'home' }, [
+      el('span', { class: 'eyebrow' }, ['About']),
+      el('strong', {}, ['Chau’s Home']),
+      el('span', {}, ['Summary, skills, contacts and CV']),
+    ]);
+    about.addEventListener('click', () => onAbout(about));
+    const cards = projects.map((p) => {
+      const card = el('button', { class: 'card', type: 'button', 'data-accent': p.building }, [
+        el('span', { class: 'eyebrow' }, [p.period]),
+        el('strong', {}, [p.title]),
+        el('span', {}, [p.subtitle]),
+        el('span', { class: 'card-stats' }, p.highlights.slice(0, 2).map((h) => el('em', {}, [`${h.value} ${h.label}`]))),
+      ]);
+      card.addEventListener('click', () => onOpen(p.id, card));
+      return card;
+    });
+    this.node = el('section', { class: 'list', 'aria-labelledby': 'list-title', hidden: true }, [
+      el('header', { class: 'list-head' }, [el('h2', { id: 'list-title' }, ['Projects']), close]),
+      notice ? el('p', { class: 'notice' }, [notice]) : null,
+      el('div', { class: 'cards' }, [...cards, about]),
+    ]);
+    this.node.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !document.querySelector('.panel')) this.hide();
+    });
+    root.append(this.node);
+  }
+
+  show(): void {
+    this.node.hidden = false;
+    this.node.querySelector<HTMLElement>('#list-title')?.setAttribute('tabindex', '-1');
+    this.node.querySelector<HTMLElement>('#list-title')?.focus();
+  }
+
+  hide(): void {
+    this.node.hidden = true;
+  }
+
+  isOpen(): boolean {
+    return !this.node.hidden;
+  }
+
+  setNotice(text: string): void {
+    const p = el('p', { class: 'notice' }, [text]);
+    this.node.querySelector('.notice')?.remove();
+    this.node.querySelector('.list-head')?.after(p);
+  }
+}
